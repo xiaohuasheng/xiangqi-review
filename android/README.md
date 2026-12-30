@@ -2,7 +2,7 @@
 
 [下载最新版 APK](https://github.com/xiaohuasheng/xiangqi-review/releases/latest/download/xiangqi-review.apk) · [版本记录与源码](https://github.com/xiaohuasheng/xiangqi-review/releases)
 
-报告首页分别显示漏杀和失误数量。点分类查看手数、实战和建议，点一手进入试走，点「返回列表」回到原处。兼容以前保存的报告。
+报告首页左右两栏分别显示红方和黑方的漏杀、失误数量。点蓝色数字查看手数、实战和建议，点一手进入试走，点「返回列表」回到原处。兼容以前保存的报告。
 
 适合 Android 9 及以上的 ARM64 手机。安装包可直接打开，视系统提示允许当前来源安装。请更新 Android System WebView 和 Chrome。仅供个人非商业赛后学习。
 

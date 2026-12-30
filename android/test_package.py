@@ -88,35 +88,36 @@ with (
         p.evaluate("analyze()")
         assert p.evaluate("saved(current).n") == 8
         assert "未完成" not in p.inner_text("#items")
-        assert p.locator("[data-kind]:disabled").count() == 2
+        assert p.locator("[data-kind]:disabled").count() == 4
         # 两类混合的旧报告，验证筛选、定位、试走后返回和重新打开。
         p.evaluate("""()=>{
           const items=[{i:1,note:'漏杀',label:'炮８平５'},{i:5,note:'失误',label:'车９平８'},{i:6,note:'失误',label:'车二进七'}]
           storeReport(current,{n:8,items})
           showReport()
         }""")
-        assert p.locator("[data-kind] b").all_text_contents() == ["1", "2"]
+        assert p.locator("[data-kind]").all_text_contents() == ["0个", "1个", "1个", "1个"]
         assert not p.locator("[data-review]").count()
         p.screenshot(path=str(root / "build/report-counts.png"))
-        p.tap('[data-kind="失误"]')
-        assert (
-            p.locator("[data-review]").count() == 2
-            and not p.locator('[data-review="1"]').count()
-        )
+        assert p.is_disabled('[data-side="红方"][data-kind="漏杀"]')
+        p.tap('[data-side="红方"][data-kind="失误"]')
+        assert p.locator("[data-review]").count() == 1 and p.is_visible('[data-review="6"]')
+        p.tap("#reportBack")
+        p.tap('[data-side="黑方"][data-kind="失误"]')
+        assert p.locator("[data-review]").count() == 1 and p.is_visible('[data-review="5"]')
         p.screenshot(path=str(root / "build/report-list.png"))
         p.tap('[data-review="5"]')
         assert p.evaluate("ply===5 && trial.fen===current.positions[5]")
         p.tap("#advice")
-        assert p.locator("[data-review]").count() == 2
+        assert "黑方失误" in p.inner_text("#title") and p.is_visible('[data-review="5"]')
         p.tap("#reportBack")
-        p.tap('[data-kind="漏杀"]')
+        p.tap('[data-side="黑方"][data-kind="漏杀"]')
         assert (
             p.locator("[data-review]").count() == 1
             and p.locator('[data-review="1"]').count() == 1
         )
         p.tap("#close")
         p.tap("#report")
-        assert p.locator("[data-kind]").count() == 2
+        assert p.locator("[data-kind]").count() == 4
         p.tap("#close")
         p.tap("#list")
         p.tap("#about")

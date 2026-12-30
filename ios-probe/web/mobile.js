@@ -139,6 +139,7 @@ async function loadGames(sync = false) {
         total: current.moves.length,
         completed: r.n,
         issues: r.items.length,
+        counts: Array.from(document.querySelectorAll('.sideSummary button'), (b) => b.ariaLabel || b.getAttribute('aria-label')),
       })
     }
   }
@@ -416,6 +417,22 @@ function saved(g) {
     return { n: 0, items: [] }
   }
 }
+const reportSide = (g, x) => (g.positions[x.i].split(' ')[1] === 'w' ? '红方' : '黑方')
+function sideSummary(g, r) {
+  const cell = (side, kind) => {
+    const n = r.items.filter((x) => x.note === kind && reportSide(g, x) === side).length
+    const text = r.n ? n + '个' : '—'
+    return `<button data-side="${side}" data-kind="${kind}" aria-label="${side}${kind} ${text}"
+      ${n ? '' : 'disabled'}>${text}</button>`
+  }
+  const player = (side, name) =>
+    `<strong>${side}<span>${esc(name)}</span></strong>`
+  return `<div class="sideSummary">
+    ${player('红方', g.players.red.name)}<b>${outcome(g)}</b>${player('黑方', g.players.black.name)}
+    ${cell('红方', '漏杀')}<span>漏杀</span>${cell('黑方', '漏杀')}
+    ${cell('红方', '失误')}<span>失误摘要</span>${cell('黑方', '失误')}
+  </div>`
+}
 let reportDetail = null
 function showReport() {
   activeReport = true
@@ -425,14 +442,15 @@ function showReport() {
     done = r.n === g.moves.length,
     message = reportMessage(g, r, busy)
   if (reportDetail) {
-    const rows = r.items.filter((x) => x.note === reportDetail.kind)
+    const { side, kind } = reportDetail
+    const rows = r.items.filter((x) => x.note === kind && reportSide(g, x) === side)
     const scroll = $('sheet').open ? $('sheet').scrollTop : reportDetail.scroll
     sheet(
-      reportDetail.kind + ' · ' + rows.length + ' 处',
+      side + kind + ' · ' + rows.length + ' 处',
       '<div class="reviewLine caption"><span>手数</span><span>实战</span><span></span><span>建议</span></div>' +
         rows
           .map((x) => {
-            const red = g.positions[x.i].split(' ')[1] === 'w'
+            const red = reportSide(g, x) === '红方'
             return (
               '<button class="reviewLine" data-review="' +
               x.i +
@@ -455,29 +473,10 @@ function showReport() {
     $('sheet').scrollTop = scroll
     return
   }
-  const counts = ['漏杀', '失误']
-    .map((kind) => {
-      const n = r.items.filter((x) => x.note === kind).length
-      return (
-        '<button data-kind="' +
-        kind +
-        '" ' +
-        (!n ? 'disabled' : '') +
-        '><span>' +
-        kind +
-        '</span><b>' +
-        n +
-        '</b><span>' +
-        (n ? '›' : '') +
-        '</span></button>'
-      )
-    })
-    .join('')
+  const summary = sideSummary(g, r)
   sheet(
     '复盘报告',
-    '<div class="reportCounts">' +
-      counts +
-      '</div>' +
+    summary +
       '<div class="reportProgress"><span>' +
       (done ? '已完成' : '已分析') +
       ' ' +
@@ -602,7 +601,7 @@ $('items').onclick = (e) => {
   const b = e.target.closest('button')
   if (!b) return
   if (b.dataset.kind) {
-    reportDetail = { kind: b.dataset.kind, scroll: 0 }
+    reportDetail = { kind: b.dataset.kind, side: b.dataset.side, scroll: 0 }
     showReport()
     $('sheet').scrollTop = 0
     return

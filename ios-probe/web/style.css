@@ -301,45 +301,6 @@ dialog header {
 #close {
   padding-right: 0;
 }
-.reportCounts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 8px 0 14px;
-}
-#items .reportCounts button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  background: #f8e8d8;
-  color: #8a301e;
-  border: 1px solid #edd6bf;
-  border-radius: 14px;
-  padding: 18px 14px;
-  font-weight: 600;
-}
-#items .reportCounts button:last-child {
-  background: #f5ebd4;
-  color: #794807;
-  border-color: #ead7b1;
-}
-#items .reportCounts button:disabled {
-  background: #f6efe3;
-  color: #837461;
-  opacity: 1;
-  border-color: #ede1d1;
-}
-.reportCounts b {
-  font-size: 30px;
-  font-variant-numeric: tabular-nums;
-  margin-left: auto;
-}
-.reportCounts span:last-child {
-  font-size: 22px;
-  font-weight: 400;
-  min-width: 10px;
-}
 .reportProgress {
   display: flex;
   align-items: center;
@@ -379,6 +340,54 @@ dialog header {
   font-size: 22px;
 }
 #items .reviewLine:active,
-#items .reportCounts button:active {
+#items .sideSummary button:active {
   background: #e6dece;
+}
+.sideSummary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28% minmax(0, 1fr);
+  align-items: center;
+  text-align: center;
+  background: #f6ecdc;
+  border-radius: 13px;
+  overflow: hidden;
+  margin: 4px 0 12px;
+}
+.sideSummary strong {
+  background: #392f29;
+  color: white;
+  padding: 8px;
+}
+.sideSummary strong:first-child {
+  background: #aa3e30;
+}
+.sideSummary strong span {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sideSummary > span,
+#items .sideSummary button {
+  line-height: 50px;
+  border: 0;
+  border-top: 1px solid #e8dac6;
+  padding: 0;
+  text-align: center;
+}
+#items .sideSummary button {
+  font-size: 19px;
+  font-weight: 600;
+  color: #225fad;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#items .sideSummary button:disabled {
+  text-decoration: none;
+  color: #786959;
+  opacity: 1;
+  font-weight: 400;
 }
