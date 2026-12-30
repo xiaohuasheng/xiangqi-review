@@ -14,7 +14,8 @@ final class Updates {
     static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
     static final String APK = "xiangqi-review.apk";
     private final Review host;
-    private boolean running, manual;
+    private boolean running, manual, failed, manualFailure;
+    private static final String HELP = "请联系分享应用的棋友索取最新版 APK";
     private String pending;
     Updates(Review host) {
         this.host = host;
@@ -129,6 +130,8 @@ final class Updates {
         }
         if (running)
             return;
+        pending = null;
+        failed = false;
         running = true;
         new Thread(() -> {
             try {
@@ -147,33 +150,46 @@ final class Updates {
         manual = false;
         if (host.isDestroyed() || host.isFinishing())
             return;
-        if (tag == null || tag.isEmpty()) {
+        if (tag != null && tag.isEmpty()) {
             if (explicit && host.resumed)
-                Toast
-                    .makeText(host, tag == null ? "无法连接 GitHub，请稍后重试" : "已是最新版本",
-                        Toast.LENGTH_LONG)
-                    .show();
+                Toast.makeText(host, "已是最新版本", Toast.LENGTH_LONG).show();
             return;
         }
+        failed = tag == null;
+        manualFailure = explicit;
         pending = tag;
         showPending();
     }
     void showPending() {
-        if (pending == null || !host.resumed || host.page != null || host.isFinishing()
-            || host.isDestroyed())
+        if (!host.resumed || host.page != null || host.isFinishing() || host.isDestroyed())
+            return;
+        if (failed) {
+            failed = false;
+            if (manualFailure) {
+                new AlertDialog.Builder(host)
+                    .setTitle("无法检查更新")
+                    .setMessage("暂时无法从 GitHub 获取版本信息。" + HELP + "，直接覆盖安装，无需卸载。")
+                    .setPositiveButton("知道了", null)
+                    .show();
+            } else {
+                Toast.makeText(host, "无法检查更新，" + HELP, Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
+        if (pending == null)
             return;
         String tag = pending;
         pending = null;
         new AlertDialog.Builder(host)
             .setTitle("发现新版本 " + tag.substring(1))
-            .setMessage("从 GitHub 下载安装包，打开后选择更新。无需卸载。")
+            .setMessage("打开安装包后选择更新，无需卸载。若无法下载，" + HELP + "。")
             .setNegativeButton("稍后", null)
             .setPositiveButton("下载更新",
                 (dialog, which) -> {
                     try {
                         host.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url(tag))));
                     } catch (ActivityNotFoundException e) {
-                        Toast.makeText(host, "未找到浏览器", Toast.LENGTH_LONG).show();
+                        Toast.makeText(host, "未找到浏览器，" + HELP, Toast.LENGTH_LONG).show();
                     }
                 })
             .show();
