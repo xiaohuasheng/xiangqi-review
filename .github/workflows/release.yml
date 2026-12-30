@@ -1,0 +1,29 @@
+name: 发布安卓安装包
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 获取签好的安装包并核对校验值
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
+          git init -q
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --depth=1 origin "refs/heads/builds/$GITHUB_REF_NAME"
+          git show FETCH_HEAD:xiangqi-review.apk > xiangqi-review.apk
+          git fetch --depth=1 origin "$GITHUB_REF"
+          git show FETCH_HEAD:SHA256SUMS > SHA256SUMS
+          git show FETCH_HEAD:RELEASE.md > RELEASE.md
+          sha256sum -c SHA256SUMS
+      - name: 发布到 GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" xiangqi-review.apk SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "棋局复盘 Android $GITHUB_REF_NAME" --notes-file RELEASE.md

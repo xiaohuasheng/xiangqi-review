@@ -1,0 +1,8 @@
+build/
+dist/
+*.p12
+*.jks
+*.key
+*.apk
+.DS_Store
+__pycache__/

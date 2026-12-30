@@ -1,0 +1,9 @@
+{
+  "id": "example",
+  "players": { "red": { "name": "示例" }, "black": { "name": "屏风马" } },
+  "me": "red",
+  "result": "*",
+  "created": 0,
+  "adddate": "示例对局 · 点右上角同步自己的对局",
+  "moveinfo": { "movelist": "77477062796710228979604266658070" }
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+  />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none';script-src 'self';style-src 'self';img-src 'self'"
+  />
+  <title>棋局复盘</title>
+  <link rel="stylesheet" href="style.css" />
+  <body>
+    <header><button id="list">对局</button><b>棋局复盘</b><button id="sync">同步</button></header>
+    <main hidden>
+      <div class="players">
+        <span id="red"></span><small id="result"></small><span id="black"></span>
+      </div>
+      <div class="boardWrap">
+        <canvas id="board" width="1840" height="2040" aria-label="象棋棋盘"></canvas
+        ><canvas hidden id="flight" width="224" height="224" aria-hidden="true"></canvas>
+      </div>
+      <div id="progress">
+        <span id="step"></span
+        ><input id="slider" type="range" min="0" aria-label="实战进度" /><button id="flip">
+          翻转
+        </button>
+      </div>
+      <section id="info"></section>
+      <nav>
+        <button id="prev">上一步</button><button id="advice">推荐试走</button
+        ><button id="report">报告</button><button id="next">下一步</button>
+      </nav>
+    </main>
+    <div id="welcome" hidden>同步天天象棋，开始复盘<button id="start">微信登录并同步</button></div>
+    <dialog id="sheet">
+      <header>
+        <button hidden id="reportBack">‹ 返回</button><b id="title"></b
+        ><button id="close">关闭</button>
+      </header>
+      <section id="items"></section>
+    </dialog>
+    <div id="message" role="status"></div>
+    <script src="rules.js"></script>
+    <script src="board.js"></script>
+    <script src="mobile.js"></script>
+  </body>
+</html>
